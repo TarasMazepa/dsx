@@ -24,6 +24,12 @@ Status: incubation.
 ## Design Sketch
 
 - `dsx` keeps one resolved environment in its own cache directory and writes the resulting config to `~/.dart_tool/package_config.json`. Scripts under home then resolve `package:` imports, both when run and in the analyzer. A Dart project keeps using its own, nearer config.
+- The home config lists only the dependencies. The environment's own root package is left out, so that home itself is not treated as a package.
+- Checked on 2026-12-31 with Dart 3.14.4 on macOS, using a hand-written home config that lists `monolib_dart`:
+  - A script outside any project ran from another directory and passed `dart analyze` with a `package:monolib_dart` import.
+  - Projects with their own config were unaffected: `dart analyze`, `dart pub get`, and `dart test` gave the same results as before.
+  - A project that has not run `dart pub get` yet resolves the home config's packages until it does. Its own dependencies are still reported as missing.
+  - Not checked: IntelliJ, Flutter projects, and scripts that need native code.
 - `monolib_dart` is available to every script.
 - A script without native code starts with `#!/usr/bin/env dart`. A script that needs a bundled native library has to start through `dart run`, for example `#!/usr/bin/env -S dart run`.
 
